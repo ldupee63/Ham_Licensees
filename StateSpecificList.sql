@@ -12,8 +12,8 @@ select DISTINCT
         ELSE e.zip_code
     END AS zip,
     u."description" AS License,
-    --s.log_date AS granted,
-    NULL as granted,
+    s.log_date AS granted,
+    --NULL as granted,
     c."description" AS Comment
 from
     PUBACC_EN e
