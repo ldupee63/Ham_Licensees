@@ -17,10 +17,12 @@ from tabulate import tabulate
 from typing import cast
 import logging 
 import sys
-import CleanCheckFormat
+import CleanCheckFormat #For addresses and cleanup
 import gc
 import time 
 from concurrent.futures import ProcessPoolExecutor
+
+file_root = "/home/leigh/documents/ULS/"
 
 #Handle forked process logging
 def worker_log(location : str ,message : str):
@@ -57,7 +59,7 @@ def retrieve_zipfile():
     # Check if the request is successful
     if response.status_code == 200:
         # Create the complete file path
-        save_path = r"/home/leigh/documents/ULS"
+        save_path = file_root
         save_name = "l_amat.zip"
         file_path = os.path.join(save_path, save_name)
         zip_path = Path(save_path) / save_name
@@ -80,14 +82,14 @@ def expand_zip():
         This takes the downloaded zip file and extracts the contents.
     '''
     logging.info("Expanding archive")
-    folder_path = r"/home/leigh/documents/ULS/l_amat"
+    folder_path = f"{file_root}/l_amat"
 
     if os.path.exists(folder_path):
         shutil.rmtree(folder_path)
         print("Folder deleted")
     else:
         print("Folder not found")
-    zip_path = r"/home/leigh/documents/ULS/l_amat.zip"
+    zip_path = fr"{file_root}/l_amat.zip"
     extract_to = folder_path
 
     with zipfile.ZipFile(zip_path, 'r') as zip_ref:
@@ -99,7 +101,7 @@ def expand_zip():
 def clear_tables():
     '''
         We process using staging tables. This allows us to quickly insert the data into the database so we empty the tables first.
-        Last comment is teh exception here. This is a table whose content exists only fur a given run.
+        Last comment is the exception here. This is a table whose content exists only for a given run.
     '''
     with engine.begin() as connection:
         truncate_statement = text("TRUNCATE TABLE staging_pubacc_am, staging_pubacc_co, staging_pubacc_en, staging_pubacc_hd, staging_pubacc_hs, lastcomment CASCADE;")
@@ -628,11 +630,11 @@ def process_uls(connection_string):
             
     with ProcessPoolExecutor(max_workers=5) as executor:
         futures = [
-            executor.submit(insert_AM_data, r'/home/leigh/documents/ULS/l_amat/AM.dat',connection_string),
-            executor.submit(insert_CO_data,r'/home/leigh/documents/ULS/l_amat/CO.dat',connection_string),
-            executor.submit(insert_EN_data,r'/home/leigh/documents/ULS/l_amat/EN.dat',connection_string),
-            executor.submit(insert_HD_data,r'/home/leigh/documents/ULS/l_amat/HD.dat',connection_string),
-            executor.submit(insert_HS_data,r'/home/leigh/documents/ULS/l_amat/HS.dat',connection_string)
+            executor.submit(insert_AM_data, fr'{file_root}/l_amat/AM.dat',connection_string),
+            executor.submit(insert_CO_data, fr'{file_root}/l_amat/CO.dat',connection_string),
+            executor.submit(insert_EN_data, fr'{file_root}/l_amat/EN.dat',connection_string),
+            executor.submit(insert_HD_data, fr'{file_root}/l_amat/HD.dat',connection_string),
+            executor.submit(insert_HS_data, fr'{file_root}/l_amat/HS.dat',connection_string)
         ]
 
         # Wait for all of them to finish
@@ -688,7 +690,7 @@ def get_last_comment():
 
 
 if __name__ == "__main__":
-    logging.basicConfig(filename="/home/leigh/projects/ULS/ProcessLicense.log", level=logging.INFO, format="%(asctime)s [%(levelname)s] %(name)s: %(message)s", force=True)
+    logging.basicConfig(filename=f"{file_root}/ProcessLicense.log", level=logging.INFO, format="%(asctime)s [%(levelname)s] %(name)s: %(message)s", force=True)
     logging.info("****************************")
     logging.info("Starting run")
 

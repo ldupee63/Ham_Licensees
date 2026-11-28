@@ -25,7 +25,6 @@ from
     and u.code = a.operator_class
 WHERE
     e."state" = 'VT'
-    --and s.code IN ('LIISS','AUTHPR', 'LIMOD')
     AND (
         c."description" NOT LIKE '%deceased%'
         or c."description" IS NULL

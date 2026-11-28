@@ -1,6 +1,9 @@
 import re
 import unicodedata
 
+FCC_SQL = "/home/leigh/documents/ULS/FCC.sql"
+file_root = "/home/leigh/documents/ULS"
+
 def make_postgresql(sqlstatement, type) -> str:
     '''
         This function will take the FCC format file, designed for TSQL
@@ -26,8 +29,6 @@ def make_postgresql(sqlstatement, type) -> str:
     #replace go with ;
     semicolon = re.sub("^go", ";", sqlstatement, flags=re.MULTILINE)
     
-    # quote table names to protect case
-    #quote_table = re.sub(r"PUBACC_(\w{2})", r'"\g<0>"', semicolon)
     
     #remove dbo (not appropriate for postgres)
     if type == "staging":
@@ -51,7 +52,7 @@ def make_postgresql(sqlstatement, type) -> str:
 
 
 #grab the content 
-with open (r"FILEPATH","r") as sqlfile:
+with open (fr"{FCC_SQL}","r") as sqlfile:
     filecontent = sqlfile.read()
     
 table_names = ['PUBACC_AM','PUBACC_CO','PUBACC_EN','PUBACC_HD','PUBACC_HS']
@@ -681,7 +682,7 @@ $$;
 """
 
 #Create the new SQL file
-with open(r"C:\Users\ldupe\OneDrive\AdditionalDocuments\Radio\ULS_PostgreSQL_style.sql","w", encoding="utf-8") as sqloutput:
+with open(fr"{file_root}/ULS_PostgreSQL_style.sql","w", encoding="utf-8") as sqloutput:
     sqloutput.write(pg_table_sql)
     sqloutput.write(uls_codes)
     sqloutput.write(uls_inserts)
