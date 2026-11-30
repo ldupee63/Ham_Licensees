@@ -101,6 +101,15 @@ def expand_zip():
 
     print("Zip extracted")
     
+def check_file_count() -> int:
+    from pathlib import Path
+
+    directory = Path(ULS_file_path)
+
+    # Files directly inside the directory
+    count = sum(1 for path in directory.iterdir() if path.is_file())
+    return count
+
     
 def clear_tables():
     '''
@@ -724,11 +733,15 @@ if __name__ == "__main__":
     expand_zip()
     #Load data into DB
     logging.info("Clear tables")
-    clear_tables()
-    logging.info("Begin data load")
-    process_uls(connection_string)
-    print("Running merges")
-    run_merges()
-    logging.info("Creating last comment table")
-    get_last_comment()
+    file_count = check_file_count()
+    if file_count > 3:
+        clear_tables()
+        logging.info("Begin data load")
+        process_uls(connection_string)
+        print("Running merges")
+        run_merges()
+        logging.info("Creating last comment table")
+        get_last_comment()
+    else:
+        logging.info(f"No files in {ULS_file_root}")
     logging.info("Complete")
