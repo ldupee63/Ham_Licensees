@@ -104,7 +104,7 @@ def expand_zip():
 def check_file_count() -> int:
     from pathlib import Path
 
-    directory = Path(ULS_file_path)
+    directory = Path(ULS_file_root)
 
     # Files directly inside the directory
     count = sum(1 for path in directory.iterdir() if path.is_file())
